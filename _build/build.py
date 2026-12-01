@@ -314,6 +314,9 @@ def add_ids_and_toc(body):
 
     def rep(m):
         attrs, inner = m.group(1), m.group(2)
+        # Titre d'encadré (class="h3", aspect d'un h3) ou titre réservé aux lecteurs d'écran : hors sommaire.
+        if re.search(r'class="(?:h3|sr-only)"', attrs):
+            return m.group(0)
         idm = re.search(r'\sid="([^"]+)"', attrs)
         if idm:
             hid = idm.group(1)
@@ -504,22 +507,23 @@ def faq_ld(body):
 # Données structurées : aucun nom de personne (le nom du cabinet est formé de noms de personnes).
 ORG = {"@type": "MedicalBusiness", "@id": SITE + "#cabinet", "name": "Cabinet de psychothérapie, de psychanalyse et de psychologie clinique",
        "url": SITE, "email": MAIL, "areaServed": "France", "availableLanguage": "fr",
-       "medicalSpecialty": "Psychiatric", "knowsAbout": "Burn-out parental"}
+       "knowsAbout": "Burn-out parental"}
 
 
 def jsonld(meta, body, crumb_ld):
     out = [crumb_ld]
     kind = meta.get("kind", "article")
     if meta["slug"] == "index":
-        out.append({"@context": "https://schema.org", "@type": "WebSite", "name": "Burnout parental", "url": SITE, "inLanguage": "fr-FR",
+        out.append({"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "#site", "name": "Burnout parental", "url": SITE, "inLanguage": "fr-FR",
                     "publisher": {"@id": SITE + "#cabinet"}})
         out.append(dict({"@context": "https://schema.org"}, **ORG))
     elif kind not in ("legal", "prive"):
         page = {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": strip_tags(meta.get("h1", meta["title"])),
                 "description": meta["description"], "url": abs_url(meta["slug"]), "inLanguage": "fr-FR",
                 "dateModified": meta.get("updated", TODAY), "about": {"@type": "MedicalCondition", "name": "Burn-out parental"},
-                "author": {"@id": SITE + "#cabinet"},
-                "publisher": {"@id": SITE + "#cabinet"}, "audience": {"@type": "MedicalAudience", "audienceType": "Patient"}}
+                "author": {"@id": SITE + "#cabinet"}, "isPartOf": {"@id": SITE + "#site"},
+                "publisher": {"@id": SITE + "#cabinet"},
+                "audience": {"@type": "MedicalAudience", "audienceType": "Clinician" if meta["slug"].startswith("reflexion") else "Patient"}}
         if meta.get("quiz"):
             page["mainEntity"] = {"@type": "Quiz", "name": strip_tags(meta.get("h1", meta["title"])), "educationalUse": "self-assessment"}
         out.append(page)

@@ -466,7 +466,7 @@ html.ds[data-motion="off"] [data-reveal]{opacity:1!important;transform:none!impo
 .wrap > .prose > :not(section){max-width:940px;}
 .prose > h2{font-size:clamp(1.6rem,1.25rem + 1.3vw,2.15rem);margin:clamp(40px,5vw,56px) 0 14px;scroll-margin-top:calc(var(--header-h) + 20px);}
 .prose > h2:first-child{margin-top:0;}
-.prose h3{font-size:1.32rem;margin:28px 0 10px;}
+.prose h3{font-size:1.32rem;margin:28px 0 10px;}.prose h2.h3{font-size:1.32rem;margin:28px 0 10px;}
 .prose h4{font-size:1.08rem;margin:20px 0 8px;font-family:var(--font-body);font-weight:700;}
 .prose p,.prose li{color:var(--c-ink-soft);line-height:1.75;}
 .prose p{margin:0 0 14px;}
@@ -503,8 +503,8 @@ html.ds[data-motion="off"] [data-reveal]{opacity:1!important;transform:none!impo
 .callout.warn .callout-icon{background:var(--c-surface);color:var(--c-accent);}
 .callout.moss{background:var(--c-moss-soft);border-color:color-mix(in srgb,var(--c-moss) 25%,transparent);}
 .key-points{margin:22px 0;padding:20px 22px;border-radius:var(--radius-l);background:linear-gradient(150deg,var(--c-band-bg),var(--c-band-bg-2));color:var(--c-band-ink);}
-.key-points h3{color:var(--c-band-ink);font:700 .76rem/1.2 var(--font-body);letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
-.key-points h3::before{content:"";width:18px;height:1.5px;background:var(--c-band-accent);}
+.key-points h3{color:var(--c-band-ink);font:700 .76rem/1.2 var(--font-body);letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;display:flex;align-items:center;gap:8px;}.key-points h2.h3{color:var(--c-band-ink);font:700 .76rem/1.2 var(--font-body);letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+.key-points h3::before{content:"";width:18px;height:1.5px;background:var(--c-band-accent);}.key-points h2.h3::before{content:"";width:18px;height:1.5px;background:var(--c-band-accent);}
 .key-points ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;}
 .key-points li{position:relative;padding-left:24px;color:var(--c-band-soft);font-size:1.02rem;line-height:1.6;}
 .key-points li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--c-band-accent);}

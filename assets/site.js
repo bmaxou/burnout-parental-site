@@ -88,20 +88,24 @@
 
   /* ---- Panneaux latéraux (affichage, menu mobile) ---- */
   var scrim=$('scrim');
-  var openPanelEl=null, lastFocus=null;
+  var guet=null, openPanelEl=null, lastFocus=null;
+  function setInert(on){ document.querySelectorAll('body > header, body > main, body > footer, #toTop, .skip-link').forEach(function(el){ el.inert=on; }); }
   function openPanel(panel,btn){
     closeAll();
     lastFocus=btn||document.activeElement;
     panel.classList.add('is-open'); if(scrim) scrim.classList.add('is-open');
     if(btn) btn.setAttribute('aria-expanded','true');
-    openPanelEl=panel;
+    openPanelEl=panel; setInert(true);
+    /* touche retour du téléphone : ferme le panneau au lieu de quitter la page (sans toucher à l'historique) */
+    if(window.CloseWatcher){ try{ guet=new CloseWatcher(); guet.onclose=function(){ guet=null; closeAll(); }; }catch(e){} }
     var f=panel.querySelector('button,a,[tabindex]'); if(f) setTimeout(function(){f.focus();},60);
   }
   function closeAll(){
+    if(guet){ var g=guet; guet=null; g.destroy(); }
     if(openPanelEl){
       openPanelEl.classList.remove('is-open');
       var b=document.querySelector('[aria-controls="'+openPanelEl.id+'"]'); if(b) b.setAttribute('aria-expanded','false');
-      openPanelEl=null;
+      openPanelEl=null; setInert(false);
       if(lastFocus && lastFocus.focus) lastFocus.focus();
     }
     if(scrim) scrim.classList.remove('is-open');
@@ -118,7 +122,7 @@
     var cm=$('btnCloseMenu'); if(cm) cm.addEventListener('click',closeAll);
   }
   if(scrim) scrim.addEventListener('click',closeAll);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAll(); });
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var it=document.activeElement&&document.activeElement.closest('.nav-item.is-open'); if(it){ var nb=it.querySelector('.nav-link'); if(nb) nb.focus(); } closeAll(); });
 
   /* ---- Sous-menus de la navigation principale ---- */
   var navItems=document.querySelectorAll('.nav-item.has-sub');
@@ -266,10 +270,13 @@
   /* ---- Apparition au défilement ---- */
   var reveals=document.querySelectorAll('[data-reveal]');
   if('IntersectionObserver' in window && !reducedMotion()){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('is-visible'); playVisuals(en.target); io.unobserve(en.target); } });
-    },{threshold:.1,rootMargin:'0px 0px -5% 0px'});
-    reveals.forEach(function(el){ io.observe(el); });
+    var montrer=function(entries,obs){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('is-visible'); playVisuals(en.target); obs.unobserve(en.target); } });
+    };
+    var io=new IntersectionObserver(montrer,{threshold:.1,rootMargin:'0px 0px -5% 0px'});
+    /* un questionnaire est plus haut que l'écran : attendre qu'un dixième soit visible le laissait vide, parfois pour de bon */
+    var ioq=new IntersectionObserver(montrer,{threshold:0,rootMargin:'0px 0px -5% 0px'});
+    reveals.forEach(function(el){ (el.classList.contains('quiz')?ioq:io).observe(el); });
   } else { reveals.forEach(function(el){ el.classList.add('is-visible'); }); playVisuals(document); }
 
   /* ---- Compteurs animés ---- */
@@ -286,10 +293,14 @@
   }
   var counters=document.querySelectorAll('[data-count]');
   if(counters.length){
+    if('IntersectionObserver' in window && !reducedMotion()){
+      var finals=Array.prototype.map.call(counters,function(el){ var v=el.textContent; el.textContent='0'; return v; });
+      window.addEventListener('beforeprint',function(){ counters.forEach(function(el,i){ el.textContent=finals[i]; }); });
+    }
     var startCounter=function(el){
       var to=parseFloat(el.getAttribute('data-count')); var dec=parseInt(el.getAttribute('data-decimals')||'0',10);
       var prefix=el.getAttribute('data-prefix')||'', suffix=el.getAttribute('data-suffix')||'';
-      animateNumber(el,to,1600,function(v){ return prefix+v.toFixed(dec).replace('.',',')+suffix; });
+      animateNumber(el,to,1600,function(v){ return prefix+v.toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec}).replace(/\u202f/g,'\u00a0')+suffix; });
       var box=el.closest('.counter'); if(box) box.classList.add('is-done');
     };
     if('IntersectionObserver' in window){
@@ -337,6 +348,8 @@
      ===================================================================== */
   /* Phrase de cadrage validée par le cabinet : affichée une seule fois, sous le résultat (jamais en début de test). Le build vérifie qu'elle est identique à PHRASE_CADRAGE dans _build/build.py. */
   var CADRAGE="Ces questionnaires, élaborés par des cliniciens, sont une première approche : ils ne remplacent pas les tests psychométriques normés et validés, dont la diffusion en ligne est protégée par des droits d'auteur et dont certains ne se passent qu'en entretien clinique. Si vos réponses font apparaître des signaux, un rendez-vous au cabinet permet d'aller plus loin avec des évaluations plus approfondies.";
+  /* Mots de Max, déjà publiés sur la page du test principal : en tête du résultat quand la question marquée "mots" atteint ce seuil. Le score ne change pas ; seuls les niveaux "rassurant" et les passages .rassure se taisent alors. */
+  var MOTS="Ces pensées font peur et honte, et c'est précisément pour cela qu'il faut pouvoir les dire. Parlez-en au cabinet sans attendre\u00a0: ce sont des mots que nos cliniciens entendent et qu'ils savent accueillir.";
   var DEFAULT_SCALE=[{v:0,l:'Jamais'},{v:1,l:'Rarement'},{v:2,l:'Parfois'},{v:3,l:'Souvent'},{v:4,l:'Très souvent'}];
 
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -457,7 +470,13 @@
         visual=balanceHTML(rk.pct,rs.pct);
         lv=levelFor(res.levels,pct);
       } else if(res.type==='profile'){
-        var top=dimScores.slice().sort(function(a,b){return b.pct-a.pct;})[0];
+        /* à égalité, ordre donné par la page ; sans "priorite", rien ne change */
+        var pri=res.priorite||[];
+        var top=dimScores.slice().sort(function(a,b){return (b.pct-a.pct)||(pri.indexOf(a.id)-pri.indexOf(b.id));})[0];
+        if(res.leger){ /* le profil léger ne l'emporte que si aucun autre n'atteint le seuil */
+          var autres=dimScores.filter(function(d){return d.id!==res.leger;}).sort(function(a,b){return (b.pct-a.pct)||(pri.indexOf(a.id)-pri.indexOf(b.id));}), leger=dimScores.filter(function(d){return d.id===res.leger;})[0];
+          top=(autres[0].pct>=res.seuil || autres[0].pct>leger.pct)?autres[0]:leger;
+        }
         visual=barsHTML(dimScores);
         var found=res.levels.filter(function(l){return l.dim===top.id;})[0];
         lv={lvl:found||res.levels[0],idx:top.pct>=60?2:(top.pct>=35?1:0)};
@@ -470,15 +489,17 @@
         if(res.spark) visual+=sparkHTML(answers);
       }
       var lvlClass='l'+Math.min(4,lv.idx+1);
-      text='<div class="qr-text"><span class="qr-level '+lvlClass+'">'+esc(lv.lvl.label)+'</span><h3>'+esc(lv.lvl.title||lv.lvl.label)+'</h3>'+(lv.lvl.html||'');
+      var dire=qs.some(function(q,i){ return q.mots && answers[i]>=q.mots; });
+      text='<div class="qr-text">'+(dire && lv.lvl.rassurant ? '' : '<span class="qr-level '+lvlClass+'">'+esc(lv.lvl.label)+'</span><h3>'+esc(lv.lvl.title||lv.lvl.label)+'</h3>'+(lv.lvl.html||''));
       if(res.dimNotes && dims.length){
         var notes=dimScores.filter(function(d){return d.pct>=(res.dimNoteMin||60) && res.dimNotes[d.id];}).map(function(d){return '<li><strong>'+esc(d.label)+' :</strong> '+res.dimNotes[d.id]+'</li>';});
         if(notes.length) text+='<p><strong>Ce qui ressort le plus chez vous :</strong></p><ul>'+notes.join('')+'</ul>';
       }
       text+='<p class="small" style="font-size:.8rem;color:var(--c-ink-faint)">Résultat calculé dans votre navigateur, non enregistré.</p>';
       text+='<p class="qr-cadre">'+CADRAGE+'</p>';
-      text+='<div class="qr-actions">'+(res.links||[]).map(function(l){ return '<a class="btn '+(l.primary?'btn-primary':'btn-secondary')+'" href="'+esc(l.href)+'"'+'>'+esc(l.label)+'</a>'; }).join('')+'<button type="button" class="btn btn-secondary q-print">Imprimer mon résultat</button></div></div>';
-      result.innerHTML='<div class="qr-grid"><div>'+visual+'</div>'+text+'</div>';
+      text+='<div class="qr-actions">'+(lv.lvl.links||res.links||[]).map(function(l){ return '<a class="btn '+(l.primary?'btn-primary':'btn-secondary')+'" href="'+esc(l.href)+'"'+'>'+esc(l.label)+'</a>'; }).join('')+'<button type="button" class="btn btn-secondary q-print">Imprimer mon résultat</button></div></div>';
+      result.innerHTML=(dire?'<p class="qr-mots">'+MOTS+'</p>':'')+'<div class="qr-grid"><div>'+visual+'</div>'+text+'</div>';
+      if(dire) result.querySelectorAll('.rassure').forEach(function(x){ x.remove(); });
       result.classList.add('is-open');
       result.querySelector('.q-print').addEventListener('click',function(){ window.print(); });
       setRdv(result);
@@ -491,11 +512,31 @@
         });
       }); });
       result.scrollIntoView({block:'start',behavior: reducedMotion()?'auto':'smooth'});
-      var hd=result.querySelector('h3'); if(hd){ hd.setAttribute('tabindex','-1'); setTimeout(function(){hd.focus({preventScroll:true});},700); }
+      var hd=result.querySelector('.qr-mots')||result.querySelector('h3'); if(hd){ hd.setAttribute('tabindex','-1'); setTimeout(function(){hd.focus({preventScroll:true});},700); }
     }
     updateProgress();
+    /* au retour sur la page, le navigateur recoche les réponses : le compteur et le résultat doivent suivre */
+    function relire(){
+      root.querySelectorAll('.q-item').forEach(function(it){
+        var c=it.querySelector('input:checked'); if(!c) return;
+        answers[parseInt(it.getAttribute('data-i'),10)]=parseInt(c.value,10); it.classList.add('is-answered');
+      });
+      updateProgress();
+    }
+    window.addEventListener('pageshow',function(){ setTimeout(relire,0); });
   }
   document.querySelectorAll('.quiz[data-quiz]').forEach(buildQuiz);
+
+  /* ---- Flèche « retour en haut » : masquée tant qu'un questionnaire passe sous elle ---- */
+  var corps=document.querySelectorAll('.quiz-body');
+  if(toTop && corps.length && 'IntersectionObserver' in window){
+    var dessous=new Set();
+    var iof=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting) dessous.add(en.target); else dessous.delete(en.target); });
+      toTop.classList.toggle('is-masque',dessous.size>0);
+    },{rootMargin:'-88% 0px 0px 0px'});
+    corps.forEach(function(c){ iof.observe(c); });
+  }
 })();
 
 /* Sections repliables des pages de réflexion : bouton « − » en bas à droite pour refermer */

@@ -9,7 +9,7 @@
  "kind": "article",
  "quiz": 4,
  "toc": false,
- "updated": "2026-12-01",
+ "updated": "2026-12-24",
  "related": [
   "burnout-parental-depression-fatigue",
   "quand-consulter",
@@ -28,11 +28,11 @@
     "dims":[{"id":"fat","label":"Fatigue qui se répare","color":"var(--c-moss)"},{"id":"bp","label":"Épuisement parental","color":"var(--c-accent)"},{"id":"dep","label":"Signes dépressifs","color":"#C96A4A"}],
     "cta":"Voir mon profil",
     "questions":[
-      {"t":"Après une bonne nuit ou un week-end allégé, je me sens nettement mieux.","d":"fat","reverse":true},
-      {"t":"Je ris encore avec mes enfants, même quand je suis fatigué·e.","d":"fat","reverse":true},
-      {"t":"Mes difficultés sont liées à une période précise (petite enfance, maladie, rentrée) et je sens qu'elles passeront.","d":"fat","reverse":true},
-      {"t":"Au travail ou dans mes loisirs, je retrouve de l'énergie et du plaisir.","d":"fat","reverse":true},
-      {"t":"Je garde l'envie de voir des amis ou de faire des choses qui me plaisent.","d":"fat","reverse":true},
+      {"t":"Après une bonne nuit ou un week-end allégé, je me sens nettement mieux.","d":"fat"},
+      {"t":"Je ris encore avec mes enfants, même quand je suis fatigué·e.","d":"fat"},
+      {"t":"Mes difficultés sont liées à une période précise (petite enfance, maladie, rentrée) et je sens qu'elles passeront.","d":"fat"},
+      {"t":"Au travail ou dans mes loisirs, je retrouve de l'énergie et du plaisir.","d":"fat"},
+      {"t":"Je garde l'envie de voir des amis ou de faire des choses qui me plaisent.","d":"fat"},
       {"t":"Je suis à bout précisément dans mon rôle de parent, davantage qu'ailleurs.","d":"bp"},
       {"t":"Je m'occupe de mes enfants en automatique, sans émotion.","d":"bp"},
       {"t":"Je ne me reconnais plus dans le parent que je suis devenu·e.","d":"bp"},
@@ -42,12 +42,12 @@
       {"t":"Je n'ai plus d'intérêt ni de plaisir pour quoi que ce soit, y compris ce que j'aimais avant.","d":"dep"},
       {"t":"Je me sens sans valeur, coupable de tout, ou je pense que je gâche la vie des autres.","d":"dep"},
       {"t":"Mon sommeil ou mon appétit ont nettement changé, en plus ou en moins, sans lien avec les enfants.","d":"dep"},
-      {"t":"Il m'arrive de penser à la mort, ou que je ferais mieux de ne plus être là.","d":"dep"}
+      {"t":"Il m'arrive de penser à la mort, ou que je ferais mieux de ne plus être là.","d":"dep","mots":2}
     ],
-    "result":{"type":"profile","levels":[
-      {"dim":"fat","label":"Plutôt une fatigue","title":"Vos réponses évoquent surtout une fatigue qui se répare","html":"<p>Le plaisir, le lien et l'envie restent présents, le repos vous fait du bien et vous voyez le bout. Rien n'indique un épuisement installé. C'est le meilleur moment pour la prévention : organiser du répit régulier avant d'en avoir un besoin vital, et garder un œil sur la durée. Une fatigue qui ne se répare plus après quelques semaines change de nature.</p>"},
+    "result":{"type":"profile","priorite":["dep","bp","fat"],"leger":"fat","seuil":50,"levels":[
+      {"dim":"fat","rassurant":true,"label":"Plutôt une fatigue","title":"Vos réponses évoquent surtout une fatigue qui se répare","html":"<p>Le plaisir, le lien et l'envie restent présents, le repos vous fait du bien et vous voyez le bout. Rien n'indique un épuisement installé. C'est le meilleur moment pour la prévention : organiser du répit régulier avant d'en avoir un besoin vital, et garder un œil sur la durée. Une fatigue qui ne se répare plus après quelques semaines change de nature.</p>"},
       {"dim":"bp","label":"Plutôt un épuisement parental","title":"Vos réponses évoquent un épuisement centré sur le rôle de parent","html":"<p>L'épuisement, la distance et le sentiment de ne plus vous reconnaître comme parent dominent, davantage qu'une tristesse qui envahirait tout. Ailleurs, au travail ou avec des amis, vous retrouvez souvent un peu de vous-même. Ce tableau se travaille bien, surtout tôt : rééquilibrer charges et ressources, alléger les exigences, retrouver du plaisir partagé. Le test complet précise le profil, et la page « quand consulter » aide à décider.</p>"},
-      {"dim":"dep","label":"Signes dépressifs au premier plan","title":"Vos réponses évoquent des signes dépressifs, au-delà de la parentalité","html":"<p>La tristesse, la perte de plaisir et le sentiment de dévalorisation touchent l'ensemble de votre vie, pas seulement votre relation à vos enfants. Cela mérite de consulter sans attendre : la dépression se soigne, et bien. Un épuisement parental peut s'y ajouter, et c'est justement ce qu'un premier entretien au cabinet permet de démêler.</p>"}
+      {"dim":"dep","links":[{"href":"{{RDV}}","label":"Prendre rendez-vous","primary":true},{"href":"quand-consulter.html","label":"Quand consulter ?"},{"href":"test-burnout-parental.html","label":"Test burn-out parental complet"}],"label":"Signes dépressifs au premier plan","title":"Vos réponses évoquent des signes dépressifs, au-delà de la parentalité","html":"<p>La tristesse, la perte de plaisir et le sentiment de dévalorisation touchent l'ensemble de votre vie, pas seulement votre relation à vos enfants. Cela mérite de consulter sans attendre : la dépression se soigne, et bien. Un épuisement parental peut s'y ajouter, et c'est justement ce qu'un premier entretien au cabinet permet de démêler.</p>"}
     ],"links":[{"href":"quand-consulter.html","label":"Quand consulter ?","primary":true},{"href":"test-burnout-parental.html","label":"Test burn-out parental complet"},{"href":"{{RDV}}","label":"Prendre rendez-vous"}]}
   }
   </script>
@@ -65,6 +65,7 @@
   <details class="fold"><summary>Si vous avez répondu « parfois » ou plus à la dernière question<span class="pm"></span></summary><div class="fold-body"><p>Penser à la mort, ou se dire qu'on ferait mieux de ne plus être là, est plus fréquent qu'on ne le croit chez les parents à bout. Ces pensées n'ont rien de honteux, et elles se disent. Parlez-en au cabinet sans attendre : ce sont des mots que nos cliniciens savent accueillir.</p></div></details>
 </div>
 <div class="callout warn"><div class="callout-icon">{{WARN}}</div><div><p><strong>Après une naissance</strong>, la fatigue, l'épuisement et la dépression du post-partum s'entremêlent souvent. Si votre enfant a moins d'un an, lisez aussi <a href="perinatalite-post-partum.html">périnatalité et post-partum</a>, et prenez contact avec le cabinet.</p></div></div>
-<details class="src-inline"><summary>Sources</summary>
+<p>Quand l'épuisement parental domine votre profil, le <a href="test-burnout-parental.html">test gratuit du burn-out parental</a> en détaille les quatre dimensions.</p>
+<details class="src-inline"><summary>Références</summary>
 <ul><li>Mikolajczak, M., Gross, J. J., Stinglhamber, F., Lindahl Norberg, A., &amp; Roskam, I. (2020). Is Parental Burnout Distinct From Job Burnout and Depressive Symptoms? Clinical Psychological Science, 8(4), 673-689.</li></ul>
 </details>

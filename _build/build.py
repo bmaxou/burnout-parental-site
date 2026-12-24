@@ -110,6 +110,15 @@ SECTIONS = [
                "reflexion-adolescent", "reflexion-fratrie", "reflexion-burnout-general",
                "reflexion-distinction-parentale", "reflexion-accompagnement"]},
 ]
+# Pages fermées pour le moment : absentes du menu, du bloc de rubrique et de « Page suivante ».
+# La page et son adresse restent. Pour tout rétablir : PAGES_FERMEES = set()
+PAGES_FERMEES = {"tests"}
+
+
+def ouvertes(liste, sauf=None):
+    return [p for p in liste if p not in PAGES_FERMEES or p == sauf]
+
+
 STANDALONE = ["index", "plan-du-site", "mentions-legales"]
 # Pages protégées : le contenu est chiffré dans la page (WebCrypto : PBKDF2 + AES-GCM) et ne s'affiche
 # qu'après saisie du mot de passe. Celui-ci vient de la variable d'environnement BP_MDP_TESTS ;
@@ -121,6 +130,15 @@ CABINET_URL = "https://www.psy-psy.fr/cabinet"
 CABINET_PAGE = "le-cabinet.html"  # page de passage (nouvel onglet) : le retour arrière ramène sur le site
 # Autres sites du cabinet, atteints par le même principe (page de passage, nouvel onglet, retour arrière préservé).
 PASSAGES_AUTRES = {
+    "joindre-le-cabinet": {"url": "https://www.psy-psy.fr/cabinet#lieux-cliniciens", "titre": "Joindre le cabinet",
+             "lead": "Les coordonnées du cabinet s'ouvrent dans un instant. Pour revenir ici, utilisez le bouton « Retour » de votre navigateur.",
+             "bouton": "Voir les coordonnées", "texte": "Vous y trouverez comment joindre chaque clinicien."},
+    "emdr": {"url": "https://www.psy-psy.fr/emdr", "titre": "L'EMDR au cabinet",
+             "lead": "La page du cabinet consacrée à l'EMDR s'ouvre dans un instant. Pour revenir ici, utilisez le bouton « Retour » de votre navigateur.",
+             "bouton": "Voir l'EMDR au cabinet", "texte": "Vous y trouverez les indications de l'EMDR et le déroulement des séances."},
+    "couple": {"url": "https://www.psy-psy.fr/couple", "titre": "Le travail de couple",
+               "lead": "La page du cabinet consacrée au couple s'ouvre dans un instant. Pour revenir ici, utilisez le bouton « Retour » de votre navigateur.",
+               "bouton": "Voir le travail de couple", "texte": "Vous y trouverez comment le cabinet accompagne les couples, ensemble ou au moment de se séparer."},
     "bilans": {"url": "https://www.psy-psy.fr/bilans", "titre": "Les bilans du cabinet",
                "lead": "La page du cabinet consacrée aux bilans, psychologique et neuropsychologique, s'ouvre dans un instant. Pour revenir ici, utilisez le bouton « Retour » de votre navigateur.",
                "bouton": "Voir les bilans", "texte": "Vous y trouverez les bilans proposés par le cabinet et la prise de rendez-vous."},
@@ -191,7 +209,8 @@ def e(s):
 
 
 def strip_tags(s):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s)).strip()
+    # texte pur : codes HTML (&nbsp;, &amp;…) traduits, espace insécable conservée
+    return re.sub(r"[^\S\u00a0]+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
 
 
 def slugify(s):
@@ -213,7 +232,7 @@ def nav_html(pages, current):
         hub = pages[s["hub"]]
         active = " is-active" if cur_sec and cur_sec["id"] == s["id"] else ""
         sub = f'<li class="sub-hub"><a href="{url(s["hub"])}"{" aria-current=\"page\"" if current == s["hub"] else ""}>Tout sur : {e(hub.get("nav_label", hub["title"]))}<small>{e(hub.get("nav_desc", ""))}</small></a></li>'
-        for p in s["pages"]:
+        for p in ouvertes(s["pages"]):
             pg = pages[p]
             cur = ' aria-current="page"' if p == current else ""
             sub += f'<li><a href="{url(p)}"{cur}>{e(pg.get("nav_label", pg["title"]))}</a></li>'
@@ -235,7 +254,7 @@ def mobile_nav_html(pages, current):
         opened = " open" if section_of(current) and section_of(current)["id"] == s["id"] else ""
         h += f'<details class="mnav-group"{opened}><summary>{e(s["label"])}{SVG["chev"]}</summary><ul>'
         h += f'<li class="hub"><a href="{url(s["hub"])}"{" aria-current=\"page\"" if current == s["hub"] else ""}>{e(hub.get("nav_label", hub["title"]))}</a></li>'
-        for p in s["pages"]:
+        for p in ouvertes(s["pages"]):
             pg = pages[p]
             cur = ' aria-current="page"' if p == current else ""
             h += f'<li><a href="{url(p)}"{cur}>{e(pg.get("nav_label", pg["title"]))}</a></li>'
@@ -269,7 +288,7 @@ def header_html(pages, current):
       <button class="icon-btn" id="btnA11y" aria-haspopup="dialog" aria-controls="a11yPanel" aria-expanded="false" title="Affichage et lecture" aria-label="Ouvrir les options d'affichage et de lecture">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/></svg>
       </button>
-      <a class="btn btn-primary" href="{RDV}" style="--bh:40px;padding:0 1.1em;font-size:.86rem;">Prendre RDV</a>
+      <a class="btn btn-primary" href="{RDV}" style="--bh:40px;padding:0 1.1em;font-size:.86rem;gap:0;"><span class="rdv-long">Prendre </span>RDV</a>
       <button class="icon-btn menu-btn" id="btnMenu" aria-haspopup="dialog" aria-controls="mobileNav" aria-expanded="false" aria-label="Ouvrir le menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -337,18 +356,21 @@ def add_ids_and_toc(body):
     return body, entries
 
 
+TOC_JS = """<script>if(matchMedia('(max-width:999px)').matches)document.querySelector('.toc').removeAttribute('open')</script>"""
+
+
 def toc_html(entries):
     if len(entries) < 2:
         return ""
     lis = "".join(f'<li><a href="#{h}">{e(t)}</a></li>' for h, t in entries)
-    return f'<details class="toc" open><summary>Sommaire{SVG["chev"]}</summary><ol>{lis}</ol></details>'
+    return f'<details class="toc" open><summary>Sommaire{SVG["chev"]}</summary><ol>{lis}</ol></details>' + TOC_JS
 
 
 def pager_html(pages, slug):
     sec = section_of(slug)
     if not sec:
         return ""
-    order = [sec["hub"]] + sec["pages"]
+    order = [sec["hub"]] + ouvertes(sec["pages"], slug)
     i = order.index(slug)
     prev = order[i - 1] if i > 0 else None
     nxt = order[i + 1] if i + 1 < len(order) else None
@@ -367,7 +389,7 @@ def section_nav_html(pages, slug):
     sec = section_of(slug)
     if not sec:
         return ""
-    order = [sec["hub"]] + sec["pages"]
+    order = [sec["hub"]] + ouvertes(sec["pages"], slug)
     if slug not in order:
         return ""
     i = order.index(slug)
@@ -443,7 +465,7 @@ def fr_date(iso):
     except ValueError:
         return iso
     mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-    return f"{d.day} {mois[d.month - 1]} {d.year}"
+    return f"{'1er' if d.day == 1 else d.day} {mois[d.month - 1]} {d.year}"
 
 
 def a11y_panel():
@@ -460,7 +482,7 @@ def a11y_panel():
   </div>
   <div class="panel-body">
     <div class="opt-group"><p class="opt-title">Taille du texte</p>
-      <div class="seg" id="segFs"><button data-fs="0" aria-pressed="true">A</button><button data-fs="1" aria-pressed="false">A</button><button data-fs="2" aria-pressed="false">A</button><button data-fs="3" aria-pressed="false">A</button></div></div>
+      <div class="seg" id="segFs"><button aria-label="Taille normale" data-fs="0" aria-pressed="true">A</button><button aria-label="Texte agrandi" data-fs="1" aria-pressed="false">A</button><button aria-label="Grand texte" data-fs="2" aria-pressed="false">A</button><button aria-label="Très grand texte" data-fs="3" aria-pressed="false">A</button></div></div>
     <div class="opt-group"><p class="opt-title">Thème</p>
       <div class="seg wrap" id="segTheme">
         <button data-theme="auto" aria-pressed="true"><span class="swatch" style="background:#EEE"></span>Auto</button>
@@ -509,12 +531,13 @@ def faq_ld(body):
 
 # Données structurées : aucun nom de personne (le nom du cabinet est formé de noms de personnes).
 ORG = {"@type": "MedicalBusiness", "@id": SITE + "#cabinet", "name": "Cabinet de psychothérapie, de psychanalyse et de psychologie clinique",
-       "url": SITE, "email": MAIL, "areaServed": "France", "availableLanguage": "fr",
+       "url": SITE, "sameAs": [CABINET_URL], "email": MAIL,
+       "address": {"@type": "PostalAddress", "addressLocality": "Colombes", "addressCountry": "FR"}, "areaServed": "France", "availableLanguage": "fr",
        "knowsAbout": "Burn-out parental"}
 
 
 def jsonld(meta, body, crumb_ld):
-    out = [crumb_ld]
+    out = [] if meta["slug"] == "index" else [crumb_ld]  # l'accueil n'a pas de fil d'Ariane
     kind = meta.get("kind", "article")
     if meta["slug"] == "index":
         out.append({"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "#site", "name": "Burnout parental", "url": SITE, "inLanguage": "fr-FR",
@@ -524,7 +547,7 @@ def jsonld(meta, body, crumb_ld):
         page = {"@context": "https://schema.org", "@type": "MedicalWebPage", "name": strip_tags(meta.get("h1", meta["title"])),
                 "description": meta["description"], "url": abs_url(meta["slug"]), "inLanguage": "fr-FR",
                 "dateModified": meta.get("updated", TODAY), "about": {"@type": "MedicalCondition", "name": "Burn-out parental"},
-                "author": {"@id": SITE + "#cabinet"}, "isPartOf": {"@id": SITE + "#site"},
+                "author": {"@type": "Organization", "@id": SITE + "#cabinet", "name": ORG["name"], "url": CABINET_URL}, "isPartOf": {"@id": SITE + "#site"},
                 "publisher": {"@id": SITE + "#cabinet"},
                 "audience": {"@type": "MedicalAudience", "audienceType": "Clinician" if meta["slug"].startswith("reflexion") else "Patient"}}
         if meta.get("quiz"):
@@ -534,7 +557,7 @@ def jsonld(meta, body, crumb_ld):
     f = faq_ld(MASKER.mask_html(body) if meta["slug"] not in CLAIR_AUTORISE else body)  # texte sans les noms
     if f:
         out.append(f)
-    return "\n".join('<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False) + "</script>" for o in out)
+    return "\n".join('<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False).replace("<", "\\u003c") + "</script>" for o in out)
 
 
 def head_html(meta, body, crumb_ld):
@@ -544,7 +567,7 @@ def head_html(meta, body, crumb_ld):
     robots = '<meta name="robots" content="noindex,nofollow">' if (PREVIEW or meta.get("noindex") or meta["slug"] in CLAIR_AUTORISE or meta["slug"] in PAGES_PRIVEES) else '<meta name="robots" content="index,follow,max-image-preview:large">'
     gate_js = '<script>(function(){try{if(localStorage.getItem(\'bp_gate_ok\')===\'1\'){document.documentElement.classList.add(\'gate-ok\');}}catch(e){}})();</script>' if PREVIEW else ""
     return f'''<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="ds">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -568,6 +591,7 @@ def head_html(meta, body, crumb_ld):
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{SITE}og-image.png">
 <meta name="theme-color" content="#12201C">
+<script>(function(h){{h.classList.add('js');try{{var g=function(k){{return localStorage.getItem(k)}},t=g('bp-theme'),f=g('bp-fs');if(t&&t!=='auto')h.setAttribute('data-theme',t);if(f)h.setAttribute('data-fs',f);if(g('bp-spacing')==='on')h.setAttribute('data-spacing','on');if(g('bp-motion')==='off')h.setAttribute('data-motion','off');}}catch(e){{}}}})(document.documentElement);</script>
 <link rel="preload" href="fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v={asset_v('site.css')}">
@@ -581,19 +605,23 @@ def head_html(meta, body, crumb_ld):
 
 def hero_html(pages, meta, crumb):
     kind = meta.get("kind", "article")
-    minutes = max(1, round(len(strip_tags(meta["body"]).split()) / 200))
+    # durée de lecture : le code des questionnaires (blocs <script>) n'est pas du texte à lire
+    lu = re.sub(r"<script\b.*?</script>", " ", meta["body"], flags=re.S)
+    minutes = max(1, round(len(strip_tags(lu).split()) / 200))
     metas = f'<span>{SVG["clock"]}Lecture : {minutes} min</span><span>{SVG["pen"]}Rédigé par le cabinet</span><span>{SVG["cal"]}Mis à jour le {e(fr_date(meta.get("updated", TODAY)))}</span>'
     if meta.get("quiz"):
         metas = f'<span>{SVG["clock"]}Environ {meta["quiz"]} min</span><span>{SVG["pen"]}Rédigé par le cabinet</span><span>Vos réponses restent dans votre navigateur</span>'
     lead = f'<p class="lead" data-reveal style="--d:.08s">{meta["lead"]}</p>' if meta.get("lead") else ""
+    # page introuvable : ni durée, ni auteur, ni date, ni boutons Écouter et Partager
+    outils = "" if meta.get("sobre") else f'''<div class="hero-meta" data-reveal style="--d:.12s">{metas}</div>
+      {page_tools()}'''
     return f'''<section class="page-hero">
     <div class="wrap">
       {crumb}
       <span class="eyebrow" data-reveal>{e(meta.get("eyebrow", section_of(meta["slug"])["label"] if section_of(meta["slug"]) else "Burnout parental"))}</span>
       <h1 class="h-display" data-reveal style="--d:.04s">{meta.get("h1", meta["title"])}</h1>
       {lead}
-      <div class="hero-meta" data-reveal style="--d:.12s">{metas}</div>
-      {page_tools()}
+      {outils}
     </div>
   </section>'''
 
@@ -616,6 +644,17 @@ def sitemap_html(pages):
         h += f'<div class="card" data-reveal><h2 style="font-size:1.2rem;margin:0 0 10px">{e(s["label"])}</h2><ul class="check-list" style="gap:7px">{lis}</ul></div>'
     h += f'<div class="card" data-reveal><h2 style="font-size:1.2rem;margin:0 0 10px">Autres pages</h2><ul class="check-list" style="gap:7px"><li><a href="index.html">Accueil</a></li><li><a href="{CABINET_URL}" target="_blank" rel="noopener">Le Cabinet (site du cabinet)</a></li><li><a href="mentions-legales.html">Mentions légales et politiques</a></li></ul></div>'
     return h + "</div>"
+
+
+def hors_extraits(out):
+    """Google ne reconnaît data-nosnippet que sur div, span et section : le contenu des menus, du fil d'Ariane, du sommaire,
+    des pages voisines et du pied de page est placé dans une enveloppe sans effet sur l'affichage (.nosn, display:contents)."""
+    ouvre, ferme = '<div class="nosn" data-nosnippet>', '</div>'
+    for motif in (r'(<header\b[^>]*class="site-header"[^>]*>)(.*?)(</header>)', r'(<footer\b[^>]*class="site-footer"[^>]*>)(.*?)(</footer>)',
+                  r'(<aside\b[^>]*aria-label="Sommaire de la page"[^>]*>)(.*?)(</aside>)', r'(<nav\b[^>]*aria-label="Fil d\'Ariane"[^>]*>)(.*?)(</nav>)',
+                  r'(<nav\b[^>]*class="pager"[^>]*>)(.*?)(</nav>)', r'(<nav\b[^>]*class="rub-nav"[^>]*>)(.*?)(</nav>)'):
+        out = re.sub(motif, lambda m: m.group(1) + ouvre + m.group(2) + ferme + m.group(3), out, count=1, flags=re.S)
+    return re.sub(r'<div class="(mobile-nav|a11y-panel|audio-player)"', r'<div data-nosnippet class="\1"', out)
 
 
 def render(pages, meta):
@@ -655,7 +694,7 @@ def render(pages, meta):
   <label for="bpSearchInput">Posez votre question avec vos mots</label><input id="bpSearchInput" type="search" placeholder="Ex. : je crie sur mes enfants, sommeil, test…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="bpSearchResults"><p class="bp-search-status" id="bpSearchStatus" role="status" aria-live="polite">Les réponses apparaissent dès les premières lettres, même avec une faute de frappe.</p></div>
   <div class="bp-search-results" id="bpSearchResults"></div>
 </dialog>'''
-    out = head + "\n" + hdr + main + "\n" + footer_html(pages, meta) + "\n" + mobile_nav_html(pages, slug) + "\n" + a11y_panel() + "\n" + search_dialog + '\n<script src="assets/site.js?v=' + asset_v('site.js') + '" defer></script>\n<script src="/reseau/reseau.js" defer></script>\n<script src="assets/recherche-moteur.js?v=' + asset_v('recherche-moteur.js') + '" defer></script>\n<script src="assets/recherche.js?v=' + asset_v('recherche.js') + '" defer></script>\n<script src="/assets/mesure.js" defer></script>\n</body>\n</html>\n'
+    out = head + "\n" + hdr + main + "\n" + footer_html(pages, meta) + "\n" + mobile_nav_html(pages, slug) + "\n" + a11y_panel() + "\n" + search_dialog + '\n<script src="assets/site.js?v=' + asset_v('site.js') + '" defer onerror="document.documentElement.classList.remove(\'js\')"></script>\n<script src="/reseau/reseau.js" defer></script>\n<script src="assets/recherche-moteur.js?v=' + asset_v('recherche-moteur.js') + '" defer></script>\n<script src="assets/recherche.js?v=' + asset_v('recherche.js') + '" defer></script>\n<script src="/assets/mesure.js" defer></script>\n</body>\n</html>\n'
     if slug not in CLAIR_AUTORISE:
         MASKER.used = {}
         out = MASKER.mask_html(out)
@@ -664,6 +703,7 @@ def render(pages, meta):
             out = out.replace("</head>", "<style>\n" + css + "\n</style>\n</head>", 1)
     # Preserve the deployed site's exclusion of repeated navigation from search snippets.
     out = re.sub(r'<(header|nav|footer)\b(?![^>]*\bdata-nosnippet)', r'<\1 data-nosnippet', out)
+    out = hors_extraits(out)
     return typo_fr(out)
 
 
@@ -733,6 +773,11 @@ def render_passage(pages, slug, dest, titre, lead, bouton, texte, description=No
 <script>(function(){{var nav=performance.getEntriesByType('navigation')[0];if(nav&&nav.type==='back_forward')return;var K='{cle}';try{{if(sessionStorage.getItem(K)==='1')return;sessionStorage.setItem(K,'1');}}catch(e){{return;}}var a=document.getElementById('passageLien');if(!a)return;var timer=setTimeout(function(){{location.assign(a.href);}},2000);window.addEventListener('pagehide',function(){{clearTimeout(timer);}},{{once:true}});}})();</script>''',
     }
     return render(pages, meta)
+
+
+def render_404(pages):
+    lis = "".join(f'<li><a href="{u}">{e(t)}</a></li>' for u, t in (("index.html", "Accueil"), ("test-burnout-parental.html", "Le test de burn-out parental"), ("signes-symptomes.html", "Signes et symptômes"), ("quand-consulter.html", "Quand consulter"), ("plan-du-site.html", "Plan du site")))
+    return render(pages, {"slug": "404", "title": "Page introuvable", "description": "Cette adresse ne correspond à aucune page du site.", "h1": "Cette page est introuvable", "eyebrow": "Burnout parental", "nav_label": "Page introuvable", "lead": "L'adresse a peut-être changé. Voici où reprendre votre lecture.", "kind": "prive", "related": [], "quiz": None, "toc": False, "noindex": True, "sobre": True, "body": f'<section class="section" style="padding-top:0"><div class="wrap"><ul class="check-list">{lis}</ul></div></section>'})
 
 
 def render_cabinet(pages, slug):
@@ -909,6 +954,7 @@ def main():
             outputs[old + ".html"] = render_cabinet(pages, old)
     for sl, d in PASSAGES_AUTRES.items():
         outputs[sl + ".html"] = render_passage(pages, sl, d["url"], d["titre"], d["lead"], d["bouton"], d["texte"])
+    outputs['404.html'] = render_404(pages)
     passage = {old + ".html" for old, dest in REDIRECTIONS.items() if dest == CABINET_URL} | {sl + ".html" for sl in PASSAGES_AUTRES}
     passage_cabinet = {old + ".html" for old, dest in REDIRECTIONS.items() if dest == CABINET_URL}
     for fn in list(outputs):
@@ -920,6 +966,8 @@ def main():
         for old, dest in destinations.items():
             outputs[fn] = outputs[fn].replace('href="' + old + '"', 'href="' + old + '" data-reseau-url="' + dest + '"')
     check(pages, outputs)
+    # servie à n'importe quelle profondeur : toutes les adresses partent de la racine
+    outputs['404.html'] = re.sub(r'(href|src)="(?!https?:|/|#|mailto:|tel:|data:)', r'\1="/', outputs['404.html']).replace('href="/index.html"', 'href="/"')
     catalogue = recherche.write_catalogue(ROOT, pages, outputs, PAGES_PRIVEES)
     actualiser_reseau = os.path.join(ROOT, 'reseau', 'actualiser.py')
     if os.path.isfile(actualiser_reseau) and os.path.isfile(os.path.join(ROOT, 'reseau', 'site.json')):

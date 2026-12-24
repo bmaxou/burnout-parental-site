@@ -66,7 +66,7 @@ def prepare_glossary(body):
 KEYWORDS = {
     'comprendre': ['burn out', 'burnout', 'burn out parental', 'epuisement parental', 'epuisement', 'epuise', 'epuisee', 'guide', 'dossier burn out parental'],
     'burnout-parental-definition': ['definition burn out', 'definition epuisement parental', 'qu est ce que le burnout'],
-    'signes-symptomes': ['symptomes', 'signes', 'irritabilite', 'colere', 'sommeil', 'je ne dors plus', 'insomnie', 'ruminations', 'je suis a bout', 'je craque', 'je n en peux plus', 'plus envie', 'je crie', 'crier sur mes enfants', 'vide', 'a bout'],
+    'signes-symptomes': ['symptomes', 'signes', 'irritabilite', 'colere', 'sommeil', 'je ne dors plus', 'insomnie', 'ruminations', 'je suis a bout', 'je craque', 'je n en peux plus', 'plus envie', 'je crie', 'crier sur mes enfants', 'vide', 'a bout', 'je deteste mon enfant', 'je ne supporte plus mes enfants'],
     'causes-facteurs-de-risque': ['causes', 'facteurs de risque', 'risques', 'pourquoi', 'ressources', 'balance'],
     'burnout-parental-depression-fatigue': ['depression', 'fatigue', 'difference', 'epuisement ou depression'],
     'burnout-parental-et-professionnel': ['burn out professionnel', 'epuisement professionnel', 'travail', 'double burn out'],
@@ -80,7 +80,7 @@ KEYWORDS = {
     'test-coparentalite': ['coparentalite', 'co parentalite', 'test couple', 'test coparentalite'],
     'test-perfectionnisme-parental': ['perfectionnisme', 'parent parfait', 'perfectionnisme parental'],
     'situations': ['situations', 'familles'],
-    'mere-epuisee': ['mere', 'maman', 'maman epuisee', 'mere epuisee', 'mere a bout'],
+    'mere-epuisee': ['mere', 'maman', 'maman epuisee', 'mere epuisee', 'mere a bout', 'maman seule'],
     'pere-epuise': ['pere', 'papa', 'papa epuise', 'pere epuise', 'pere a bout'],
     'parent-solo': ['parent solo', 'monoparentalite', 'famille monoparentale', 'parent seul', 'mere seule', 'pere seul'],
     'famille-recomposee': ['famille recomposee', 'beau parent', 'belle mere', 'beau pere'],
@@ -100,6 +100,14 @@ KEYWORDS = {
     'bibliographie': ['sources', 'bibliographie', 'etudes', 'recherche scientifique', 'livres'],
     'faq': ['questions frequentes', 'faq'],
     'reflexion-clinique': ['reflexion clinique', 'professionnel', 'clinique'],
+}
+
+
+# Mots de la détresse : ils mènent droit au passage utile, pas en haut de la page.
+KEYWORDS_SECTIONS = {
+    'quand-consulter#ce-qui-ne-peut-pas-attendre': ['suicide', 'idees suicidaires', 'envie de mourir', 'mourir', 'en finir', 'me tuer', 'plus envie de vivre', 'ne veux plus vivre', 'peur de faire du mal', 'peur de mes reactions', 'urgence', 'au secours', 'aide maintenant', 'tout quitter'],
+    'deroule-accompagnement#lieux-et-teleconsultation': ['adresse', 'lieux', 'ou etes vous', 'numero', 'telephone', 'contact', 'whatsapp', 'sms'],
+    'signaux-alerte-negligence-violence#les-signaux-d-alerte-chez-soi': ['frapper', 'j ai frappe mon enfant', 'j ai tape mon enfant', 'taper', 'gifle', 'peur de faire du mal a mon enfant'],
 }
 
 
@@ -134,7 +142,7 @@ def write_catalogue(root, pages, outputs, private):
                 stext = plain(parts[i + 1])
                 if len(stext) < 80:
                     continue
-                rows.append({'url': ('/' + slug + '.html#' + hid.group(1)), 'title': stitle, 'page': plain(meta.get('h1', meta['title'])), 'type': 'section', 'text': stext[:5000]})
+                rows.append({'url': ('/' + slug + '.html#' + hid.group(1)), 'title': stitle, 'page': plain(meta.get('h1', meta['title'])), 'type': 'section', 'text': stext[:5000], **({'keywords': KEYWORDS_SECTIONS[slug + '#' + hid.group(1)]} if slug + '#' + hid.group(1) in KEYWORDS_SECTIONS else {})})
         # Questions de la FAQ : chacune est une entrée directe.
         if slug == 'faq':
             for qid, question, answer in re.findall(r'<details id="(q-[^"]+|[^"]+)"[^>]*><summary>(.*?)<span class="pm"></span></summary><div class="answer">(.*?)</div></details>', body, re.S):

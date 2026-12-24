@@ -7,7 +7,7 @@
  "lead": "Vus de l'extérieur, les trois états se ressemblent : on est à plat, irritable, sans élan. Ils ne touchent pourtant pas les mêmes domaines de la vie, n'évoluent pas de la même façon et ne se soignent pas pareil. Bien les distinguer évite deux erreurs opposées : banaliser un épuisement réel, ou passer à côté d'une dépression.",
  "nav_label": "Burn-out, dépression ou fatigue ?",
  "kind": "article",
- "updated": "2026-11-25",
+ "updated": "2026-12-24",
  "related": [
   "test-fatigue-epuisement",
   "signes-symptomes",
@@ -66,17 +66,17 @@
     "dims":[{"id":"fat","label":"Fatigue réparable","color":"var(--c-moss)"},{"id":"bp","label":"Épuisement parental","color":"var(--c-accent)"},{"id":"dep","label":"Signes dépressifs","color":"#C96A4A"}],
     "cta":"Voir mon profil",
     "questions":[
-      {"t":"Une bonne nuit ou un week-end sans les enfants me remettent d'aplomb.","d":"fat","reverse":true},
-      {"t":"Je ris encore avec mes enfants, même fatigué·e.","d":"fat","reverse":true},
+      {"t":"Une bonne nuit ou un week-end sans les enfants me remettent d'aplomb.","d":"fat"},
+      {"t":"Je ris encore avec mes enfants, même fatigué·e.","d":"fat"},
       {"t":"Je me sens à bout précisément avec mes enfants, pas forcément ailleurs.","d":"bp"},
       {"t":"Je m'occupe de mes enfants en automatique, sans émotion.","d":"bp"},
       {"t":"Je ne me reconnais plus comme parent.","d":"bp"},
       {"t":"Je n'ai plus de plaisir ni d'intérêt pour quoi que ce soit, enfants ou non.","d":"dep"},
       {"t":"Je me sens triste, vide ou sans valeur la plupart du temps.","d":"dep"},
-      {"t":"Il m'arrive de penser que je ne vaux rien ou que je ferais mieux de ne plus être là.","d":"dep"}
+      {"t":"Il m'arrive de penser que je ne vaux rien ou que je ferais mieux de ne plus être là.","d":"dep","mots":1}
     ],
-    "result":{"type":"profile","levels":[
-      {"dim":"fat","label":"Plutôt une fatigue","title":"Vos réponses évoquent surtout une fatigue qui se répare","html":"<p>Le plaisir et le lien semblent préservés, et le repos vous fait du bien. C'est le moment idéal pour la prévention : du répit régulier, avant d'en avoir un besoin vital.</p>"},
+    "result":{"type":"profile","priorite":["dep","bp","fat"],"leger":"fat","seuil":50,"levels":[
+      {"dim":"fat","rassurant":true,"label":"Plutôt une fatigue","title":"Vos réponses évoquent surtout une fatigue qui se répare","html":"<p>Le plaisir et le lien semblent préservés, et le repos vous fait du bien. C'est le moment idéal pour la prévention : du répit régulier, avant d'en avoir un besoin vital.</p>"},
       {"dim":"bp","label":"Plutôt un épuisement parental","title":"Vos réponses évoquent un épuisement centré sur le rôle de parent","html":"<p>L'épuisement, la distance et le sentiment de ne plus se reconnaître sont au premier plan, plus que la tristesse généralisée. Le test complet permet de préciser, et un échange avec le cabinet aide à décider de la suite.</p>"},
       {"dim":"dep","label":"Signes dépressifs au premier plan","title":"Vos réponses évoquent des signes dépressifs, au-delà de la parentalité","html":"<p>La perte de plaisir et la tristesse touchent l'ensemble de votre vie. Cela mérite une consultation sans attendre : la dépression se soigne, et bien. Un épuisement parental peut s'y ajouter, l'évaluation le précisera.</p>"}
     ],"links":[{"href":"test-fatigue-epuisement.html","label":"Faire le test détaillé","primary":true},{"href":"{{RDV}}","label":"Prendre rendez-vous"}]}

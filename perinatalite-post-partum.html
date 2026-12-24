@@ -111,19 +111,19 @@
     "dims":[{"id":"fat","label":"Fatigue ordinaire","color":"var(--c-moss)"},{"id":"bp","label":"Épuisement dans le rôle","color":"var(--c-accent)"},{"id":"dep","label":"Signes dépressifs ou anxieux","color":"#C96A4A"}],
     "cta":"Voir mon profil",
     "questions":[
-      {"t":"Quand je peux dormir quelques heures d'affilée, je me sens nettement mieux.","d":"fat","reverse":true},
-      {"t":"J'ai encore des moments de plaisir avec mon bébé.","d":"fat","reverse":true},
-      {"t":"Je sens que la situation s'améliore petit à petit.","d":"fat","reverse":true},
+      {"t":"Quand je peux dormir quelques heures d'affilée, je me sens nettement mieux.","d":"fat"},
+      {"t":"J'ai encore des moments de plaisir avec mon bébé.","d":"fat"},
+      {"t":"Je sens que la situation s'améliore petit à petit.","d":"fat"},
       {"t":"Je m'occupe de mon bébé en automatique, sans rien ressentir.","d":"bp"},
       {"t":"Je ne me reconnais pas dans le parent que je suis devenu·e.","d":"bp"},
       {"t":"Je redoute les moments où je suis seul·e avec le bébé.","d":"bp"},
       {"t":"Je me sens triste, vide ou désespéré·e la plupart du temps.","d":"dep"},
       {"t":"Je suis envahi·e par l'inquiétude pour le bébé, au point de ne plus pouvoir me détendre.","d":"dep"},
       {"t":"Je me sens incapable, coupable, ou je pense que mon bébé serait mieux avec quelqu'un d'autre.","d":"dep"},
-      {"t":"J'ai des pensées de me faire du mal, ou de faire du mal au bébé.","d":"dep"}
+      {"t":"J'ai des pensées de me faire du mal, ou de faire du mal au bébé.","d":"dep","mots":1}
     ],
-    "result":{"type":"profile","levels":[
-      {"dim":"fat","label":"Fatigue ordinaire","title":"Vos réponses évoquent la fatigue attendue de la première année","html":"<p>Le plaisir et l'espoir sont là, et le sommeil vous répare. Ce qui vous aidera le plus : des relais pour dormir, baisser les exigences, et accepter l'aide proposée. Si les choses changent, refaites le point.</p>"},
+    "result":{"type":"profile","priorite":["dep","bp","fat"],"leger":"fat","seuil":50,"levels":[
+      {"dim":"fat","rassurant":true,"label":"Fatigue ordinaire","title":"Vos réponses évoquent la fatigue attendue de la première année","html":"<p>Le plaisir et l'espoir sont là, et le sommeil vous répare. Ce qui vous aidera le plus : des relais pour dormir, baisser les exigences, et accepter l'aide proposée. Si les choses changent, refaites le point.</p>"},
       {"dim":"bp","label":"Épuisement dans le rôle","title":"Vos réponses évoquent un épuisement parental qui s'installe","html":"<p>La distance, le fonctionnement automatique et le sentiment de ne plus être vous-même dominent. C'est fréquent avec un bébé très demandeur et peu de relais, et cela se travaille bien. Prenez contact avec le cabinet ; le relais de nuit est souvent le premier levier.</p>"},
       {"dim":"dep","label":"Signes dépressifs ou anxieux","title":"Vos réponses évoquent une dépression ou une anxiété du post-partum","html":"<p>La tristesse, l'inquiétude envahissante ou le sentiment d'incapacité sont au premier plan. Ces signes ne sont pas une fatalité après une naissance : ils se soignent. Prenez contact rapidement avec le cabinet.</p>"}
     ],"links":[{"href":"#ce-que-le-cabinet-peut-vous-apporter","label":"Ce que le cabinet propose","primary":true},{"href":"#rdv","label":"Prendre rendez-vous"}]}

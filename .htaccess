@@ -23,3 +23,22 @@ RewriteRule ^ https://burnout-parental.fr%1 [R=301,L,NE]
 RewriteCond %{HTTP_HOST} ^burnout-parental\.fr$ [NC]
 RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
 RewriteRule ^index\.html$ https://burnout-parental.fr/ [R=301,L]
+
+ErrorDocument 404 /404.html
+
+RewriteRule ^(assets|fonts|reseau)/?$ - [F]
+RewriteRule ^\.ftp-deploy-sync-state\.json$ - [F]
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Content-Security-Policy "frame-ancestors 'self'"
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/assets/(site|recherche|recherche-moteur)\.(css|js)$# && %{QUERY_STRING} =~ /^v=[0-9a-f]{8}$/">
+    Header set Cache-Control "public, max-age=604800"
+  </If>
+  <FilesMatch "\.json$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>

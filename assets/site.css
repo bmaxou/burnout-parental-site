@@ -210,7 +210,7 @@ html.js [data-reveal]{opacity:0;transform:translateY(20px);transition:opacity va
 html.js [data-reveal].is-visible{opacity:1;transform:none;}
 
 /* Sections & typo */
-.section{padding:clamp(56px,8vw,104px) 0;}
+.section{padding:clamp(30px,3.6vw,48px) 0;}
 .section-alt{background:var(--c-bg-alt);}
 .section-dark{background:radial-gradient(1000px 460px at 85% -10%,rgba(233,173,120,.16),transparent 60%),linear-gradient(160deg,var(--c-band-bg),var(--c-band-bg-2));color:var(--c-band-ink);}
 .section-dark h2,.section-dark h3{color:var(--c-band-ink);}

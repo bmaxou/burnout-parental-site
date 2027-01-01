@@ -50,6 +50,10 @@ FORMULES_INTERDITES = (r"pas (?:un |de |d'un )?diagnostic|aucun diagnostic|sans 
                        r"ne remplacent? (?:pas|en aucun cas) (?:une |un )?(?:consultation|évaluation|avis|entretien|diagnostic)|\bindicati(?:f|fs|ve|ves)\b|avis médical|"
                        r"(?:ils|elles|il) orientent?, (?:ils|elles|il) ne mesurent?|sont-ils fiables")
 PAGES_EXEMPTEES_FORMULES = {"mentions-legales"}
+# Exception de sécurité clinique : une seule phrase fixe par page listée.
+PHRASE_DANGER_IMMEDIAT = 'En cas de danger immédiat pour vous ou un enfant, appelez le 15 (SAMU) sans attendre une réponse du cabinet. En dehors de ce danger immédiat, prenez contact avec le cabinet.'
+PAGES_DANGER_IMMEDIAT = {'auto-tests', 'burnout-parental-depression-fatigue', 'consequences-enfant-couple', 'faq', 'index', 'perinatalite-post-partum', 'proches-professionnels', 'quand-consulter', 'ressources', 'signaux-alerte-negligence-violence', 'signes-symptomes', 'test-burnout-parental', 'test-coparentalite', 'test-fatigue-epuisement'}
+
 # Affirmations sur le fonctionnement concret du cabinet qui ne sont pas vérifiables dans les sources de référence
 # (site du cabinet), et argent (hors mentions légales) : refusées, à la demande du client (« je n'aime pas quand tu inventes »).
 # Faits admis : lieux (Colombes, Pavillons-sous-Bois, Colombier-le-Vieux), téléconsultation, rendez-vous sur Doctolib 365 jours
@@ -640,7 +644,7 @@ def sitemap_html(pages):
     for s in SECTIONS:
         hub = pages[s["hub"]]
         lis = f'<li><a href="{url(s["hub"])}"><strong>{e(hub.get("nav_label", hub["title"]))}</strong></a></li>'
-        lis += "".join(f'<li><a href="{url(p)}">{e(pages[p].get("nav_label", pages[p]["title"]))}</a></li>' for p in s["pages"])
+        lis += "".join(f'<li><a href="{url(p)}">{e(pages[p].get("nav_label", pages[p]["title"]) + (" (accès réservé)" if p in PAGES_PRIVEES else ""))}</a></li>' for p in s["pages"])
         h += f'<div class="card" data-reveal><h2 style="font-size:1.2rem;margin:0 0 10px">{e(s["label"])}</h2><ul class="check-list" style="gap:7px">{lis}</ul></div>'
     h += f'<div class="card" data-reveal><h2 style="font-size:1.2rem;margin:0 0 10px">Autres pages</h2><ul class="check-list" style="gap:7px"><li><a href="index.html">Accueil</a></li><li><a href="{CABINET_URL}" target="_blank" rel="noopener">Le Cabinet (site du cabinet)</a></li><li><a href="mentions-legales.html">Mentions légales et politiques</a></li></ul></div>'
     return h + "</div>"
@@ -824,12 +828,12 @@ def render_prive(pages, meta):
             fc.write(blob)
     pub = dict(meta)
     pub.update({
-        "title": "En cours de modification",
-        "description": "Page en cours de modification, accès indisponible provisoirement.",
-        "h1": "Page en cours de modification",
-        "eyebrow": "Accès indisponible provisoirement",
-        "lead": "Cette page est en cours de modification et n'est pas consultable pour le moment. Merci de votre compréhension.",
-        "nav_label": "En cours de modification",
+        "title": "Panorama des instruments de mesure (accès réservé)",
+        "description": "Panorama documentaire réservé. Les six auto-tests publics restent accessibles gratuitement.",
+        "h1": "Panorama des instruments de mesure (accès réservé)",
+        "eyebrow": "Accès réservé",
+        "lead": "Le panorama documentaire des instruments de mesure est actuellement réservé. Les six auto-tests publics restent accessibles gratuitement.",
+        "nav_label": "Panorama des instruments (accès réservé)",
         "kind": "prive", "related": [], "quiz": None,
         "body": f'''<section class="section" style="padding-top:0"><div class="wrap-narrow">
   <p><a class="btn btn-primary" href="index.html">Retour à l'accueil</a> <a class="btn btn-secondary" href="auto-tests.html">Les auto-tests</a></p>
@@ -883,10 +887,16 @@ def check(pages, outputs):
                     errors.append(f"{slug}: lien externe interdit : {u}")
             txt = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_out, flags=re.S)
             txt = re.sub(r"<[^>]+>", " ", txt)
-            for m in re.finditer(r"\b3114\b|\b3919\b|\b119\b(?!\s*(?:items?|pages?|parents?|participants?|\d|%|-))|\bSAMU\b|Enfance en [Dd]anger|appelez le 15\b|\ble 15 (?:pour|en|sans|ou)\b|\b15, le 3114|urgent-num", txt):
+            txt_controle_secours = txt
+            if slug.replace(".html", "") in PAGES_DANGER_IMMEDIAT:
+                if txt.count(PHRASE_DANGER_IMMEDIAT) != 1:
+                    errors.append(f"{slug}: phrase de sécurité absente ou répétée")
+                else:
+                    txt_controle_secours = txt.replace(PHRASE_DANGER_IMMEDIAT, " ", 1)
+            for m in re.finditer(r"\b3114\b|\b3919\b|\b119\b(?!\s*(?:items?|pages?|parents?|participants?|\d|%|-))|\bSAMU\b|Enfance en [Dd]anger|appelez le 15\b|\ble 15 (?:pour|en|sans|ou)\b|\b15, le 3114|urgent-num", txt_controle_secours):
                 errors.append(f"{slug}: numéro ou dispositif d'urgence interdit : « {m.group(0)} »")
             if slug.replace(".html", "") not in PAGES_DOCUMENTAIRES:
-                for m in re.finditer(EXPRESSIONS_INTERDITES, txt):
+                for m in re.finditer(EXPRESSIONS_INTERDITES, txt_controle_secours):
                     errors.append(f"{slug}: recours extérieur interdit : « {m.group(0)} »")
             if txt.count(PHRASE_CADRAGE) > 1:
                 errors.append(f"{slug}: phrase de cadrage présente {txt.count(PHRASE_CADRAGE)} fois (une seule attendue)")
